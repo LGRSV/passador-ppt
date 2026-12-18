@@ -2,7 +2,7 @@
 # Uso: powershell -ExecutionPolicy Bypass -File passador.ps1     (Ctrl+C para parar)
 $TOPIC = "passador-8890e538bbc7"; $R = "https://ntfy.sh/"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$since = [int][double]::Parse((Get-Date -UFormat %s))
+$since = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 function PP { try { [Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application') } catch { $null } }
 function Status($txt) { try { Invoke-RestMethod -Method Post -Uri ($R + $TOPIC + "-status") -Body $txt | Out-Null } catch {} }
 $ultimo = (Get-Date).AddMinutes(-1)
