@@ -1,4 +1,4 @@
-# Passador de slides - roda no PC da apresentação (sem instalar nada). Lê os comandos do celular e controla o PowerPoint.
+﻿# Passador de slides - roda no PC da apresentação (sem instalar nada). Lê os comandos do celular e controla o PowerPoint.
 # Uso: powershell -ExecutionPolicy Bypass -File passador.ps1     (Ctrl+C para parar)
 $TOPIC = "passador-8890e538bbc7"; $R = "https://ntfy.sh/"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -10,11 +10,11 @@ while ($true) {
   try {
     $msgs = Invoke-RestMethod -Uri ($R + $TOPIC + "/json?poll=1&since=$since") -TimeoutSec 20
   } catch { Start-Sleep 2; continue }
-  foreach ($l in (@($msgs) -split "`n")) {
-    if (-not $l) { continue }
-    $o = if ($l -is [string]) { $l | ConvertFrom-Json } else { $l }
+  $lista = if ($msgs -is [string]) { $msgs -split "`n" | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json } } else { @($msgs) }
+  foreach ($o in $lista) {
+    if (-not $o) { continue }
     if ($o.event -ne 'message') { continue }
-    $since = $o.time + 0; $c = "$($o.message)"
+    $since = $o.id; $c = "$($o.message)"
     $pp = PP; if (-not $pp) { Write-Host "PowerPoint não está aberto"; continue }
     try {
       if ($c -eq 'start') { $pp.ActivePresentation.SlideShowSettings.Run() | Out-Null }
@@ -34,6 +34,5 @@ while ($true) {
       Write-Host "$(Get-Date -f HH:mm:ss) $c"
     } catch { Write-Host "erro: $_" }
   }
-  $since = [int][double]::Parse((Get-Date -UFormat %s)) - 1
   Start-Sleep -Milliseconds 400
 }
