@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111">
+<link rel="manifest" href="manifest.json">
+<title>Passador de slides</title>
+<style>
+ body{margin:0;font-family:system-ui,Segoe UI,Arial;background:#111;color:#eee;display:flex;flex-direction:column;height:100vh}
+ header{padding:12px 16px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+ #st{font-size:13px;color:#9a9}
+ #slide{font-size:28px;font-weight:700;text-align:center;padding:4px}
+ .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+ button{border:0;border-radius:16px;font-size:22px;font-weight:700;color:#fff;background:#2a2a2a}
+ button:active{transform:scale(.97);background:#3a3a3a}
+ #prox{grid-column:1/3;background:#1f6f3f;font-size:40px;min-height:38vh}
+ #ant{background:#6b2a2a}
+ .peq{font-size:17px}
+ #ir{display:flex;gap:8px;padding:0 10px 14px}
+ #ir input{flex:1;font-size:20px;padding:10px;border-radius:12px;border:0;background:#222;color:#fff}
+</style></head><body>
+<header><b>Passador de slides</b><span id="st">conectando…</span></header>
+<div id="slide">–</div>
+<div class="grid">
+ <button id="prox" onclick="m('next')">PRÓXIMO ▶</button>
+ <button id="ant" onclick="m('prev')">◀ VOLTAR</button>
+ <button class="peq" onclick="m('start')">Iniciar apresentação</button>
+ <button class="peq" onclick="m('first')">⏮ Primeiro</button>
+ <button class="peq" onclick="m('last')">Último ⏭</button>
+ <button class="peq" onclick="m('black')">Tela preta</button>
+ <button class="peq" onclick="m('end')">Encerrar</button>
+</div>
+<div id="ir"><input id="n" type="number" inputmode="numeric" placeholder="Ir para o slide nº"><button class="peq" style="padding:0 18px" onclick="m('goto:'+n.value)">Ir</button></div>
+<script>
+// Canal sem senha: quem tem o link controla. Relé público ntfy.sh.
+const TOPIC = "passador-8890e538bbc7", R = "https://ntfy.sh/";
+const st = document.getElementById("st"), sl = document.getElementById("slide");
+async function m(c){ if(navigator.vibrate) navigator.vibrate(30);
+  try{ await fetch(R+TOPIC,{method:"POST",body:c}); st.textContent="enviado: "+c; }catch(e){ st.textContent="sem conexão"; } }
+// status que o PC manda (slide atual)
+function ouvir(){ const es=new EventSource(R+TOPIC+"-status/sse");
+  es.onopen=()=>st.textContent="conectado";
+  es.onmessage=e=>{ try{ const d=JSON.parse(e.data); if(d.message) sl.textContent=d.message; }catch(_){} };
+  es.onerror=()=>{ st.textContent="reconectando…"; }; }
+ouvir();
+document.addEventListener("keydown",e=>{ if(e.key==="ArrowRight"||e.key===" ") m("next"); if(e.key==="ArrowLeft") m("prev"); });
+</script></body></html>
